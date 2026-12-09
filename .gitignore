@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+*.db
+*.db.lock
+*.db-wal
+*.db-shm

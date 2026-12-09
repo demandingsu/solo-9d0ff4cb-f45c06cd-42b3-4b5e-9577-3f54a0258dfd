@@ -1,0 +1,37 @@
+services:
+  tape:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: single-volume-tape:latest
+    container_name: tape-library
+    restart: unless-stopped
+    ports:
+      - "${TAPE_PORT:-8000}:8000"
+    environment:
+      TAPE_VOLUME: /data/volume.db
+      TAPE_HOST: 0.0.0.0
+      TAPE_PORT: "8000"
+      TAPE_WRITE_DELAY: "${TAPE_WRITE_DELAY:-0}"
+      TAPE_COMMIT_DELAY: "${TAPE_COMMIT_DELAY:-0}"
+      TAPE_READ_DELAY: "${TAPE_READ_DELAY:-0}"
+    volumes:
+      - tape-data:/data
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json,urllib.request,os;
+          u='http://127.0.0.1:'+os.environ.get('TAPE_PORT','8000')+'/state';
+          d=json.load(urllib.request.urlopen(u, timeout=2));
+          assert d['ok'] and d['status']=='ready'
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  tape-data:
